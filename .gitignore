@@ -1,0 +1,12 @@
+/config.local.php
+.env
+.env.*
+*.log
+*.bak
+.DS_Store
+Thumbs.db
+
+/storage/cache/
+/config.php
+/db.php
+/uploads/

@@ -1,0 +1,36 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Enforce HTTPS on production domains (keeps localhost/127.0.0.1 untouched)
+    RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$ [NC]
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+    # Block direct access to internal PHP config/helper files, internal directories, and sensitive extensions
+    RewriteRule (^|/)\.git(/|$) - [F,L,NC]
+    RewriteRule ^(cli|catalog|storage)/ - [F,L,NC]
+    RewriteRule ^uploads/.*\.php$ - [F,L,NC]
+    RewriteRule ^(config|config\.local|config\.production\.example|db)\.php$ - [F,L,NC]
+    RewriteRule \.(sql|json|log|md|bak|env|ini|sh)$ - [F,L,NC]
+
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^api/(.*)$ api.php?endpoint=$1 [QSA,L]
+
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>
+
+<FilesMatch "^\.">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
